@@ -1,0 +1,12 @@
+services:
+  flower-classifier:
+    build: .
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./models:/app/models   # trained checkpoint persists on the host
+      - ./data:/app/data       # dataset downloads once, survives rebuilds
+    environment:
+      TRAIN: ${TRAIN:-0}              # TRAIN=1 docker compose up -> train a fresh model first
+      TRAIN_EPOCHS: ${TRAIN_EPOCHS:-3}
+      TRAIN_ARCH: ${TRAIN_ARCH:-mobilenet_v3_small}
