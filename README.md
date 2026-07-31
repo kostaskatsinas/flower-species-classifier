@@ -10,8 +10,8 @@ Streamlit web app where you upload a flower photo and get top-k predictions.
 Requirements: [Docker](https://docs.docker.com/get-docker/) with the compose plugin.
 
 ```bash
-git clone https://github.com/kostaskatsinas/image_classifier.git
-cd image_classifier
+git clone https://github.com/kostaskatsinas/flower-species-classifier.git
+cd flower-species-classifier
 ./run.sh
 ```
 
