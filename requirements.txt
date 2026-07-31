@@ -3,3 +3,4 @@ torchvision==0.28.0
 streamlit==1.59.1
 pillow==12.3.0
 pandas==3.0.3
+scipy==1.16.2
