@@ -10,10 +10,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl gosu \
 # CPU-only PyTorch wheels keep the image ~1.5 GB instead of the 8+ GB CUDA build.
 # Installed from the dedicated index FIRST so pip can never fall back to the
 # CUDA-bundled PyPI build; the second install sees torch already satisfied.
-COPY requirements.txt .
+# This layer stays ABOVE `COPY requirements.txt` so editing the requirements does
+# not invalidate it — otherwise every dependency tweak re-downloads ~191 MB.
 RUN pip install --no-cache-dir torch==2.13.0 torchvision==0.28.0 \
-        --index-url https://download.pytorch.org/whl/cpu \
-    && pip install --no-cache-dir -r requirements.txt
+        --index-url https://download.pytorch.org/whl/cpu
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
 COPY pyproject.toml .
 COPY src/ src/
