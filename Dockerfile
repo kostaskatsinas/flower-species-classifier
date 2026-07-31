@@ -2,8 +2,9 @@ FROM python:3.12-slim
 
 WORKDIR /app
 
-# curl is needed for the container healthcheck
-RUN apt-get update && apt-get install -y --no-install-recommends curl \
+# curl is needed for the container healthcheck; gosu lets the entrypoint fix
+# bind-mount ownership as root and then drop privileges to the non-root user.
+RUN apt-get update && apt-get install -y --no-install-recommends curl gosu \
     && rm -rf /var/lib/apt/lists/*
 
 # CPU-only PyTorch wheels keep the image ~1.5 GB instead of the 8+ GB CUDA build.
@@ -20,13 +21,17 @@ COPY app/ app/
 COPY docker/entrypoint.sh docker/entrypoint.sh
 RUN pip install --no-cache-dir --no-deps -e . && chmod +x docker/entrypoint.sh
 
+# The non-root user the app actually runs as. The container itself starts as
+# root so the entrypoint can chown the ./data and ./models bind mounts (whose
+# host ownership we can't predict), then drops to appuser via gosu before
+# running any application code — so runtime stays non-root.
 RUN useradd --create-home appuser \
     && mkdir -p /app/data /app/models \
     && chown -R appuser:appuser /app
-USER appuser
 
 ENV MODEL_DIR=/app/models \
-    DATA_DIR=/app/data
+    DATA_DIR=/app/data \
+    APP_USER=appuser
 
 EXPOSE 8501
 

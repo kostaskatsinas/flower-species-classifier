@@ -41,7 +41,8 @@ docker compose up --build
 - **Clean Python packaging** — an installable `flower_classifier` package (`src/` layout,
   `pyproject.toml`) shared by the training CLI, the predict CLI, and the web app.
 - **Reproducible Docker builds** — CPU-only PyTorch wheels (~1.5 GB image instead of 8+ GB CUDA),
-  layer-cached dependencies, non-root user, container healthcheck.
+  layer-cached dependencies, container healthcheck, and a non-root runtime (the entrypoint starts
+  as root only to fix bind-mount ownership, then drops to an unprivileged user via `gosu`).
 - **Train-then-serve orchestration** — the container trains a model on first start and serves it
   with Streamlit afterwards; artifacts persist on the host via volume mounts.
 - **Safe model artifacts** — checkpoints are `state_dict` + plain metadata, loaded with
