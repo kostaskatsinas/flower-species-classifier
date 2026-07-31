@@ -16,6 +16,7 @@ dependencies = [
     "streamlit",
     "pillow",
     "pandas",
+    "scipy",
 ]
 
 [project.optional-dependencies]
